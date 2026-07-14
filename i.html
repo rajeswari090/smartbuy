@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBuy 2.0 - AI-Powered Shopping</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        /* Login Screen Overlay */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2874f0, #1557b0);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 2.5rem;
+            color: #2874f0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .login-form {
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #2874f0;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #2874f0, #1557b0);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .signup-link {
+            margin-top: 2rem;
+            color: #666;
+        }
+
+        .signup-link a {
+            color: #2874f0;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2874f0, #1557b0);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            color: #ffd700;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 50px 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            background: #ff6b35;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .cart-count {
+            background: #ff6b35;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* AI Features Banner */
+        .ai-banner {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .ai-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .ai-feature {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Product Grid */
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ai-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(45deg, #ff6b35, #ff8e53);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .fake-review-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .rating-stars {
+            color: #ffd700;
+        }
+
+        .price-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .current-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2874f0;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .discount {
+            color: #388e3c;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* AI Insights */
+        .ai-insights {
+            background: linear-gradient(135deg, #e8f4f8, #f0f8ff);
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .insight-item {
+            font-size: 0.8rem;
+            margin: 0.3rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .price-trend {
+            background: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+
+        .review-summary {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .alternative-suggestion {
+            background: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+
+        .ai-insights.price-comparison {
+            background: #e6f7ff; 
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b35, #ff8e53);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #2874f0;
+            border: 2px solid #2874f0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .chart-container {
+            margin: 1rem 0;
+            height: 300px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .search-container {
+                margin: 0;
+                max-width: 100%;
+            }
+
+            .nav-items {
+                gap: 1rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+
+            .ai-features {
+                grid-template-columns: 1fr;
+            }
+
+            .login-container {
+                padding: 2rem;
+            }
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 3000;
+            transform: translateX(100%);
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* Hide main content initially */
+        .main-app {
+            display: none;
+        }
+
+        .product-description {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ai-insights.forecast {
+            background: #e6ffe6;
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+         }
+
+         /* ============ NEW MULTI-PLATFORM STYLES - PASTE HERE ============ */
+
+/* Enhanced Modal Styles */
+.modal-content {
+    max-width: 1200px !important;
+}
+
+/* Platform Price Cards */
+.platform-prices-section {
+    margin: 2rem 0;
+}
+
+.platform-prices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.platform-card {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 15px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.platform-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-color: #2874f0;
+}
+
+.platform-card.best-price {
+    border: 3px solid #4caf50;
+    background: linear-gradient(135deg, #e8f5e9, #ffffff);
+}
+
+.best-price-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: linear-gradient(45deg, #4caf50, #66bb6a);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+}
+
+.platform-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.platform-logo {
+    width: 80px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.platform-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.platform-price {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2874f0;
+    margin: 1rem 0;
+}
+
+.platform-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: #666;
+}
+
+.platform-rating .stars {
+    color: #ffd700;
+}
+
+.visit-button {
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+    background: linear-gradient(45deg, #2874f0, #1557b0);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.visit-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 116, 240, 0.4);
+}
+
+.visit-button.buy-btn {
+    background: linear-gradient(45deg, #4caf50, #66bb6a);
+}
+
+.visit-button.buy-btn:hover {
+    box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+}
+
+/* Enhanced Cart Styles */
+.cart-item-enhanced {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 15px;
+    margin-bottom: 1rem;
+    transition: all 0.3s;
+}
+
+.cart-item-enhanced:hover {
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    border-color: #2874f0;
+}
+
+.cart-item-image {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.cart-item-details {
+    flex: 1;
+}
+
+.cart-item-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.cart-platform-info {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.5rem 0;
+    padding: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    width: fit-content;
+}
+
+.cart-platform-logo {
+    height: 25px;
+    object-fit: contain;
+}
+
+.cart-platform-name {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.cart-item-price {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2874f0;
+    margin: 0.5rem 0;
+}
+
+.cart-item-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #f8f9fa;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+}
+
+.quantity-btn {
+    width: 35px;
+    height: 35px;
+    border: none;
+    background: #2874f0;
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+}
+
+.quantity-btn:hover {
+    transform: scale(1.1);
+    background: #1557b0;
+}
+
+.quantity-display {
+    font-size: 1.2rem;
+    font-weight: 600;
+    min-width: 30px;
+    text-align: center;
+}
+
+.cart-action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-direction: column;
+}
+
+.cart-btn {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.cart-btn-visit {
+    background: linear-gradient(45deg, #ff6b35, #ff8e53);
+    color: white;
+}
+
+.cart-btn-buy {
+    background: linear-gradient(45deg, #4caf50, #66bb6a);
+    color: white;
+}
+
+.cart-btn-remove {
+    background: #dc3545;
+    color: white;
+}
+
+.cart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Cart Summary */
+.cart-summary {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 2rem;
+    border-radius: 15px;
+    margin-top: 2rem;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2874f0;
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 1.2rem 2rem;
+    background: linear-gradient(45deg, #4caf50, #66bb6a);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: all 0.3s;
+}
+
+.checkout-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+}
+
+/* Product Modal Layout */
+.product-modal-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+.product-image-section {
+    text-align: center;
+}
+
+.product-main-image {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.product-details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.product-modal-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.product-modal-price {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2874f0;
+    margin: 1rem 0;
+}
+
+/* AI Insights Enhanced */
+.ai-insights-grid {
+    display: grid;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.ai-insight-card {
+    background: white;
+    border-left: 4px solid #2196f3;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.ai-insight-card.forecast {
+    border-left-color: #4caf50;
+    background: linear-gradient(135deg, #e8f5e9, #ffffff);
+}
+
+.ai-insight-card.review {
+    border-left-color: #ff9800;
+    background: linear-gradient(135deg, #fff3e0, #ffffff);
+}
+
+.ai-insight-card.longevity {
+    border-left-color: #9c27b0;
+    background: linear-gradient(135deg, #f3e5f5, #ffffff);
+}
+
+.insight-label {
+    font-weight: 600;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.insight-value {
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+}
+
+.empty-state i {
+    font-size: 5rem;
+    color: #ccc;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+/* Animation */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.platform-card, .cart-item-enhanced {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Responsive Design for New Elements */
+@media (max-width: 968px) {
+    .product-modal-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .platform-prices-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+
+    .cart-item-enhanced {
+        flex-direction: column;
+    }
+
+    .cart-item-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .quantity-controls {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .cart-action-buttons {
+        width: 100%;
+    }
+    
+    .cart-btn {
+        width: 100%;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-container">
+            <div class="login-logo">
+                <i class="fas fa-brain"></i>
+                SmartBuy 2.0
+            </div>
+            <p style="color: #666; margin-bottom: 2rem;">AI-Powered Smart Shopping Experience</p>
+            
+            <!-- Login Form -->
+            <div id="loginSection" class="login-form">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="emailInput">Email Address</label>
+                        <input type="email" id="emailInput" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="passwordInput">Password</label>
+                        <input type="password" id="passwordInput" class="form-input" placeholder="Enter your password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginRole">Role</label>
+                        <select id="loginRole" class="form-input">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                
+                <div class="signup-link">
+                    Don't have an account? <a href="#" onclick="showSignupForm()">Create Account</a>
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupSection" class="login-form" style="display: none;">
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label for="fullnameInput">Full Name</label>
+                        <input type="text" id="fullnameInput" class="form-input" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmailInput">Email Address</label>
+                        <input type="email" id="signupEmailInput" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPasswordInput">Password</label>
+                        <input type="password" id="signupPasswordInput" class="form-input" placeholder="Create password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPasswordInput">Confirm Password</label>
+                        <input type="password" id="confirmPasswordInput" class="form-input" placeholder="Confirm password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupRole">Role</label>
+                        <select id="signupRole" class="form-input">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+                
+                <div class="signup-link">
+                    Already have an account? <a href="#" onclick="showLoginForm()">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application (Hidden initially) -->
+    <div id="mainApp" class="main-app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    SmartBuy 2.0
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" class="search-box" placeholder="Search for products with AI insights..." id="searchInput">
+                    <button class="search-btn" onclick="searchProducts()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                
+                <div class="nav-items">
+                    <div class="nav-item" onclick="showFilters()">
+                        <i class="fas fa-filter"></i>
+                        <span>Filters</span>
+                    </div>
+                    <div class="nav-item" onclick="showProfile()">
+                        <i class="fas fa-user"></i>
+                        <span id="userEmail">User</span>
+                    </div>
+                    <div class="nav-item" onclick="showCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Cart</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+                    <div class="nav-item" onclick="showWishlist()">
+                        <i class="fas fa-heart"></i>
+                        <span>Wishlist</span>
+                    </div>
+                    <div class="nav-item" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- AI Features Banner -->
+            <section class="ai-banner">
+                <h2><i class="fas fa-robot"></i> AI-Powered Smart Shopping Experience</h2>
+                <p>Make informed decisions with our advanced AI insights</p>
+                <div class="ai-features">
+                    <div class="ai-feature">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Price Forecasting</h4>
+                        <p>Predict future price trends</p>
+                    </div>
+                    <div class="ai-feature">
+                        <i class="fas fa-comments"></i>
+                        <h4>Review Analysis</h4>
+                        <p>AI-powered review summaries</p>
+                    </div>
+                    <div class="ai-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Fake Review Detection</h4>
+                        <p>Identify suspicious reviews</p>
+                    </div>
+                    <div class="ai-feature">
+                        <i class="fas fa-lightbulb"></i>
+                        <h4>Smart Alternatives</h4>
+                        <p>Find better product options</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section>
+                <h2 class="section-title">
+                    <i class="fas fa-fire"></i>
+                    Trending Products with AI Insights
+                </h2>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Product Details Modal -->
+        <div id="productModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <div id="modalContent">
+                    <!-- Modal content will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 SmartBuy 2.0 - AI-Powered E-Commerce Platform | Built for Smart Shopping Decisions</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        /******************************
+         ✅ Backend API Integration (XAMPP + PHP + MySQL)
+         ******************************/
+        const API_BASE = "http://localhost/smartbuy"; // same as your backend folder
+
+        /******************************
+         ✅ Authentication System
+         ******************************/
+        let currentUser = null;
+        let currentUserFullName = null; // NEW: Store full name
+        let currentUserPhone = null; // NEW: Store phone
+        let currentUserAddress = null; // NEW: Store address
+        let cart = [];
+        let wishlist = [];
+        let products = [];
+
+        // Show different forms
+        function showLoginForm() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('signupSection').style.display = 'none';
+        }
+
+        function showSignupForm() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('signupSection').style.display = 'block';
+        }
+
+        // Handle login - ENHANCED WITH ADMIN EMAIL VALIDATION
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+            const role = document.getElementById('loginRole').value;
+
+            // ✅ NEW: Validate admin email domain
+            if (role === 'admin' && !email.endsWith('@smartbuy.com')) {
+                showToast('Admin access requires official @smartbuy.com email!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/login.php`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ email, password, role })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    currentUser = email;
+                    // ✅ NEW: Store user details
+                    currentUserFullName = result.fullname || email.split('@')[0];
+                    currentUserPhone = result.phone || '+91 98765 43210';
+                    currentUserAddress = result.address || 'Puducherry, India';
+                    
+                    document.getElementById('userEmail').textContent = currentUserFullName.split(' ')[0];
+                    
+                    // Hide login, show main app or redirect based on role
+                    document.getElementById('loginOverlay').style.display = 'none';
+                    if (result.role === 'admin') {
+                        window.location.href = 'admin.html'; // Redirect to admin dashboard
+                    } else {
+                        document.getElementById('mainApp').style.display = 'block';
+                    }
+                    
+                    showToast("Login successful! Welcome back.");
+                    loadProducts(); // fetch from backend
+                    updateCartCount();
+                } else {
+                    showToast(result.message);
+                }
+            } catch (err) {
+                showToast("Server error during login");
+                console.error(err);
+            }
+        }
+
+        // Handle signup - ENHANCED WITH ADMIN EMAIL VALIDATION
+        async function handleSignup(event) {
+            event.preventDefault();
+            const fullname = document.getElementById('fullnameInput').value;
+            const email = document.getElementById('signupEmailInput').value;
+            const password = document.getElementById('signupPasswordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+            const role = document.getElementById('signupRole').value;
+
+            // ✅ NEW: Validate admin email domain
+            if (role === 'admin' && !email.endsWith('@smartbuy.com')) {
+                showToast('Admin registration requires official @smartbuy.com email!');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/signup.php`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ fullname, email, password, role })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    // Set current user and go directly to dashboard
+                    currentUser = email;
+                    // ✅ NEW: Store user details
+                    currentUserFullName = fullname;
+                    currentUserPhone = '+91 98765 43210'; // Default
+                    currentUserAddress = 'Puducherry, India'; // Default
+                    
+                    document.getElementById('userEmail').textContent = fullname.split(' ')[0];
+                    
+                    // Hide login overlay and show main app or redirect based on role
+                    document.getElementById('loginOverlay').style.display = 'none';
+                    if (role === 'admin') {
+                        window.location.href = 'admin.html'; // Redirect to admin dashboard
+                    } else {
+                        document.getElementById('mainApp').style.display = 'block';
+                    }
+                    
+                    showToast("Account created successfully! Welcome to SmartBuy 2.0");
+                    
+                    // Initialize the app
+                    loadProducts();
+                    updateCartCount();
+                } else {
+                    showToast(result.message);
+                }
+            } catch (err) {
+                showToast("Error connecting to server");
+                console.error(err);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            currentUserFullName = null; // NEW: Clear stored data
+            currentUserPhone = null;
+            currentUserAddress = null;
+            cart = [];
+            wishlist = [];
+            
+            // Show login overlay and hide main app
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            
+            // Reset forms
+            showLoginForm();
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            
+            showToast('Logged out successfully');
+        }
+
+        // Load products from backend - ENHANCED VERSION
+async function loadProducts() {
+    const grid = document.getElementById('productsGrid');
+    grid.innerHTML = '<div style="text-align: center; padding: 2rem;"><div class="loading"></div><p>Loading products...</p></div>';
+
+    try {
+        const res = await fetch(`${API_BASE}/products.php`);
+        const data = await res.json();
+        console.log("Fetched product data:", data);
+
+        // Check backend format
+        if (!data.success || !Array.isArray(data.products)) {
+            console.error("Invalid data format from backend");
+            grid.innerHTML = '<p>Error: Invalid product data received.</p>';
+            return;
+        }
+
+        // Enhanced: Fetch price history for each product to generate better insights
+        window.loadedProducts = await Promise.all(
+            data.products.map(async (product, index) => {
+                // Fetch price history for this product
+                let priceTrend = "Analyzing price trends...";
+                
+                try {
+                    const priceRes = await fetch(`${API_BASE}/price_history.php?product_id=${product.id}`);
+                    const priceData = await priceRes.json();
+                    
+                    if (priceData.success && priceData.priceHistory) {
+                        priceTrend = generatePriceTrend(priceData.priceHistory);
+                    }
+                } catch (err) {
+                    console.log("Could not fetch price history for product:", product.id);
+                }
+
+                return {
+                    id: product.id || index + 1,
+                    name: product.name || "Unknown Product",
+                    description: product.description || "No description available",
+                    price: parseFloat(product.price) || 0,
+                    originalPrice: parseFloat(product.original_price) || parseFloat(product.price) * 1.1,
+                    rating: parseFloat(product.rating) || 4.0 + Math.random() * 1.0,
+                    reviewCount: parseInt(product.reviewCount) || Math.floor(Math.random() * 1000) + 50,
+                    image: product.image || "https://via.placeholder.com/300",
+                    category: product.category || "General",
+                    brand: product.brand || "Unknown Brand",
+                    aiInsights: {
+                        priceTrend: priceTrend, // Use real price trend analysis
+                        reviewSummary: generateReviewSummary(),
+                        fakeReviews: Math.random() > 0.8,
+                        longevity: generateLongevity()
+                    },
+                    alternatives: generateAlternatives()
+                };
+            })
+        );
+
+        // Display on page
+        if (!window.loadedProducts.length) {
+            grid.innerHTML = '<p>No products available.</p>';
+            return;
+        }
+
+        grid.innerHTML = '';
+        window.loadedProducts.forEach(product => {
+            const productCard = createProductCard(product);
+            grid.appendChild(productCard);
+        });
+
+    } catch (err) {
+        console.error("Error loading products:", err);
+        grid.innerHTML = '<p>Failed to load products. Please try again later.</p>';
+    }
+}
+
+        // Generate AI insights
+        function generatePriceTrend(priceHistory = []) {
+    if (priceHistory.length < 2) {
+        return "Insufficient data for price prediction";
+    }
+    
+    const recentPrices = priceHistory.slice(-3).map(p => parseFloat(p.price));
+    const currentPrice = recentPrices[recentPrices.length - 1];
+    const previousPrice = recentPrices[0];
+    
+    const priceChange = ((currentPrice - previousPrice) / previousPrice) * 100;
+    
+    if (priceChange > 2) {
+        return `Price increased ${priceChange.toFixed(1)}% recently`;
+    } else if (priceChange < -2) {
+        return `Price dropped ${Math.abs(priceChange).toFixed(1)}% recently`;
+    } else {
+        return "Stable pricing trend observed";
+    }
+}
+
+        function generateReviewSummary() {
+            const summaries = [
+                "92% positive reviews mention quality",
+                "Mixed reviews on durability",
+                "Excellent value for money",
+                "Some concerns about customer service",
+                "Highly rated for performance"
+            ];
+            return summaries[Math.floor(Math.random() * summaries.length)];
+        }
+
+        function generateLongevity() {
+            const options = [
+                "Expected lifespan: 3-5 years",
+                "Durable build quality",
+                "Average product longevity",
+                "Premium materials used",
+                "Good for 2+ years of use"
+            ];
+            return options[Math.floor(Math.random() * options.length)];
+        }
+
+        function generateAlternatives() {
+            const alternatives = [
+                { name: "Premium Alternative", price: Math.floor(Math.random() * 5000) + 2000, reason: "Better features" },
+                { name: "Budget Option", price: Math.floor(Math.random() * 2000) + 500, reason: "Cost effective" }
+            ];
+            return alternatives;
+        }
+
+        // Create product card
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            
+            const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+            
+            card.innerHTML = `
+                <div class="product-image">
+                    <img src="${product.image}" alt="${product.name}" loading="lazy">
+                    <div class="ai-badge">AI Powered</div>
+                    ${product.aiInsights.fakeReviews ? '<div class="fake-review-badge">⚠ Fake Reviews</div>' : ''}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">${product.name}</h3>
+                    
+                    <!-- ADDED PRODUCT DESCRIPTION -->
+                    <div class="product-description">${product.description || 'No description available'}</div>
+                    
+                    <div class="product-rating">
+                        <div class="rating-stars">
+                            ${generateStars(product.rating)}
+                        </div>
+                        <span>(${product.reviewCount})</span>
+                    </div>
+                    <div class="price-section">
+                        <span class="current-price">₹${product.price.toLocaleString()}</span>
+                        <span class="original-price">₹${product.originalPrice.toLocaleString()}</span>
+                        <span class="discount">${discount}% off</span>
+                    </div>
+                    
+                    <div class="ai-insights">
+                        <div class="insight-item">
+                            <i class="fas fa-chart-line" style="color: #4caf50;"></i>
+                            ${product.aiInsights.priceTrend}
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-comments" style="color: #ff9800;"></i>
+                            ${product.aiInsights.reviewSummary}
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-clock" style="color: #9c27b0;"></i>
+                            ${product.aiInsights.longevity}
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="addToCart(${product.id})">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </button>
+                        <button class="btn btn-secondary" onclick="showProductDetails(${product.id})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                    <div style="margin-top: 0.5rem;">
+                        <button class="btn" onclick="addToWishlist(${product.id})" style="width: 100%; background: #f8f9fa; color: #666; border: 1px solid #ddd;">
+                            <i class="fas fa-heart"></i> Add to Wishlist
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Generate star rating
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '';
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            const emptyStars = 5 - Math.ceil(rating);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+
+        // Add to cart function
+        async function addToCart(productId) {
+            if (!currentUser) {
+                showToast("Please login first!");
+                return;
+            }
+            
+            try {
+                // Find product from loaded backend products
+                const product = window.loadedProducts.find(p => p.id == productId);
+
+                if (!product) {
+                    console.log("Product not found with ID:", productId);
+                    console.log("Available products:", window.loadedProducts);
+                    showToast('Product not found!');
+                    return;
+                }
+
+                // Try to add to cart via backend API
+                const res = await fetch(`${API_BASE}/cart.php`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        action: "add", 
+                        product_id: productId,
+                        product_name: product.name,
+                        price: product.price,
+                        image: product.image
+                    })
+                });
+                
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) {
+                        showToast(result.message);
+                        updateCartCount();
+                    } else {
+                        // Fallback to original cart functionality
+                        addToCartOriginal(productId);
+                    }
+                } else {
+                    // Fallback to original cart functionality if API fails
+                    addToCartOriginal(productId);
+                }
+            } catch (err) {
+                console.error("Cart error:", err);
+                // Fallback to original cart functionality
+                addToCartOriginal(productId);
+            }
+        }
+
+        // Add to cart (fallback function)
+        function addToCartOriginal(productId) {
+            const product = window.loadedProducts.find(p => p.id == productId);
+            if (!product) {
+                showToast('Product not found!');
+                return;
+            }
+            const existingItem = cart.find(item => item.id == productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartCount();
+            showToast('Product added to cart successfully!');
+        }
+
+        // ✅ FIXED: Update cart count - now uses 'count' action correctly
+async function updateCartCount() {
+    if (!currentUser) {
+        document.getElementById('cartCount').textContent = "0";
+        return;
+    }
+    try {
+        const res = await fetch(`${API_BASE}/cart.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "count" }) // ✅ Use 'count' action for total quantity
+        });
+        const result = await res.json();
+        document.getElementById('cartCount').textContent = result.count || 0;
+    } catch (err) {
+        console.error("Cart count error:", err);
+        // Fallback to original cart functionality
+        const count = cart.reduce((total, item) => total + item.quantity, 0);
+        document.getElementById('cartCount').textContent = count;
+    }
+}
+
+        // Show product details
+        // ============ REPLACE showProductDetails FUNCTION ============
+        async function showProductDetails(productId) {
+    try {
+        // Fetch product details from enhanced backend
+        const response = await fetch(`${API_BASE}/product_details.php?product_id=${productId}`);
+        const data = await response.json();
+
+        if (!data.success) {
+            showToast('Product details not available');
+            return;
+        }
+
+        const product = data.product;
+        const platformPrices = data.platform_prices || [];
+        const aiInsight = data.ai_insight;
+        const bestPrice = data.best_price;
+
+        const modal = document.getElementById('productModal');
+        const modalContent = document.getElementById('modalContent');
+
+        modalContent.innerHTML = `
+            <div class="product-modal-layout">
+                <div class="product-image-section">
+                    <img src="${product.image}" class="product-main-image" alt="${product.name}">
+                </div>
+                
+                <div class="product-details-section">
+                    <h2 class="product-modal-title">${product.name}</h2>
+                    <p style="color: #666; margin-bottom: 1rem;">${product.description || 'No description available'}</p>
+                    
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="rating-stars" style="color: #ffd700; font-size: 1.2rem;">
+                            ${generateStars(product.rating || 4.5)}
+                        </div>
+                        <span style="color: #666;">${(parseFloat(product.rating) || 4.5).toFixed(1)} (${product.review_count || 0} reviews)</span>
+                    </div>
+                    
+                    <div class="product-modal-price">₹${(product.price || 0).toLocaleString()}</div>
+                    
+                    <!-- AI Insights -->
+                    <div class="ai-insights-grid">
+                        <div class="ai-insight-card forecast">
+                            <div class="insight-label">
+                                <i class="fas fa-chart-line"></i>
+                                Price Forecast (7 days):
+                            </div>
+                            <div class="insight-value">${aiInsight.buy_recommendation || 'Analyzing market trends...'}</div>
+                        </div>
+                        
+                        <div class="ai-insight-card review">
+                            <div class="insight-label">
+                                <i class="fas fa-comments"></i>
+                                Review Summary:
+                            </div>
+                            <div class="insight-value">${aiInsight.review_summary || 'No summary available yet'}</div>
+                        </div>
+                        
+                        <div class="ai-insight-card longevity">
+                            <div class="insight-label">
+                                <i class="fas fa-clock"></i>
+                                Product Longevity:
+                            </div>
+                            <div class="insight-value">Average product longevity</div>
+                        </div>
+                    </div>
+                    
+                    ${bestPrice ? `
+                        <div style="background: linear-gradient(135deg, #e8f5e9, #ffffff); padding: 1rem; border-radius: 10px; border: 2px solid #4caf50; margin: 1rem 0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <i class="fas fa-check-circle" style="color: #4caf50;"></i>
+                                <strong style="color: #2e7d32;">Best Price Found!</strong>
+                            </div>
+                            <p style="color: #555;">Get this product for <strong style="color: #2874f0;">₹${bestPrice.price.toLocaleString()}</strong> on <strong>${bestPrice.platform}</strong></p>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+            
+            <!-- Multi-Platform Price Comparison -->
+            <div class="platform-prices-section">
+                <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-store"></i>
+                    Compare Prices Across Platforms
+                </h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">Find the best deal from trusted retailers</p>
+                
+                ${platformPrices.length > 0 ? `
+                    <div class="platform-prices-grid">
+                        ${platformPrices.map((platform, index) => `
+                            <div class="platform-card ${index === 0 ? 'best-price' : ''}">
+                                ${index === 0 ? '<div class="best-price-badge"><i class="fas fa-star"></i> Best Price</div>' : ''}
+                                
+                                <div class="platform-header">
+                                    <img src="${getPlatformLogo(platform.platform)}" class="platform-logo" alt="${platform.platform}" onerror="this.style.display='none'">
+                                    <div class="platform-name">${platform.platform}</div>
+                                </div>
+                                
+                                <div class="platform-price">₹${platform.price.toLocaleString()}</div>
+                                
+                                ${platform.rating > 0 ? `
+                                    <div class="platform-rating">
+                                        <span class="stars">${generateStars(platform.rating)}</span>
+                                        <span>${platform.rating.toFixed(1)}</span>
+                                    </div>
+                                ` : ''}
+                                
+                                <button class="visit-button" onclick="visitPlatform('${platform.url}', '${platform.platform}')">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    Visit ${platform.platform}
+                                </button>
+                                
+                                <button class="visit-button buy-btn" 
+                                        onclick="addToCartFromPlatform(${product.id}, '${escapeQuotes(product.name)}', ${platform.price}, '${product.image}', '${platform.platform}', '${platform.url}', '${getPlatformLogo(platform.platform)}')">
+                                    <i class="fas fa-cart-plus"></i>
+                                    Add to Cart
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : `
+                    <div class="empty-state">
+                        <i class="fas fa-store-slash"></i>
+                        <h3>No platform prices available</h3>
+                        <p>Check back later for price comparisons</p>
+                    </div>
+                `}
+            </div>
+            
+            <!-- Original Price Chart Section -->
+            <div class="chart-container">
+                <h3>Price History & Forecast</h3>
+                <div id="chartLoading" style="text-align: center; padding: 2rem;">
+                    <div class="loading"></div>
+                    <p>Loading price history...</p>
+                </div>
+                <canvas id="priceChart" style="display: none;"></canvas>
+            </div>
+        `;
+
+
+        modal.style.display = 'block';
+        
+        // Create price chart
+        await createPriceChart(productId);
+
+    } catch (error) {
+        console.error('Error fetching product details:', error);
+        showToast('Error loading product details');
+    }
+}
+        // Create price chart
+       async function createPriceChart(productId) {
+
+    // 1️⃣ Fetch price history
+    const historyRes = await fetch(`${API_BASE}/price_history.php?product_id=${productId}`);
+    const historyData = await historyRes.json();
+
+    // 2️⃣ Fetch price predictions
+    const predRes = await fetch(`${API_BASE}/price_predictions.php?product_id=${productId}`);
+    const predData = await predRes.json();
+
+    const history = historyData.priceHistory || [];
+    const predictions = predData.predictions || [];
+
+    // Convert to arrays
+    const historyLabels = history.map(h => h.recorded_at);
+    const historyPrices = history.map(h => parseFloat(h.price));
+
+    const predLabels = predictions.map(p => p.predict_for_date);
+    const predPrices = predictions.map(p => parseFloat(p.predicted_price));
+
+    const labels = [...historyLabels, ...predLabels];
+    const prices = [...historyPrices, ...predPrices];
+
+    if (labels.length === 0) {
+        document.getElementById('chartLoading').innerHTML =
+            "<p>No price history or predictions available</p>";
+        return;
+    }
+
+    const ctx = document.getElementById('priceChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Price",
+                    data: prices,
+                    borderColor: "#2874f0",
+                    fill: false,
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { title: { display: true, text: 'Price (₹)' } },
+                x: { title: { display: true, text: 'Date' } }
+            }
+        }
+    });
+
+    document.getElementById('chartLoading').style.display = 'none';
+    document.getElementById('priceChart').style.display = 'block';
+}
+
+
+function processPriceHistory(priceHistory) {
+    const labels = [];
+    const prices = [];
+    
+    priceHistory.forEach(record => {
+        // Format date (e.g., "Jan 15")
+        const date = new Date(record.recorded_at);
+        const formattedDate = date.toLocaleDateString('en-US', { 
+            month: 'short', 
+            day: 'numeric' 
+        });
+        
+        labels.push(formattedDate);
+        prices.push(parseFloat(record.price));
+    });
+    
+    return { labels, prices };
+}
+        // Close modal
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        // Add to wishlist
+        function addToWishlist(productId) {
+            // First try to find product in loaded products
+            const product = window.loadedProducts.find(p => p.id == productId);
+            
+            const existingItem = wishlist.find(item => item.id == productId);
+
+            if (!existingItem) {
+                wishlist.push(product);
+                showToast('Added to wishlist!');
+            } else {
+                showToast('Item already in wishlist!');
+            }
+        }
+
+        // Search products
+        async function searchProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            try {
+                const res = await fetch(`${API_BASE}/products.php`);
+                const data = await res.json();
+                const products = data.products || [];
+
+                const filtered = products.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    (p.category && p.category.toLowerCase().includes(query))
+                );
+
+                if(filtered.length===0){
+                    grid.innerHTML = '<p>No matching products</p>';
+                    return;
+                }
+
+                filtered.forEach(product => {
+                    const enhancedProduct = {
+                        ...product,
+                        id: product.id || Math.random(),
+                        originalPrice: product.original_price || product.price * 1.1,
+                        rating: product.rating || 4.5,
+                        reviewCount: product.reviewCount || 100,
+                        image: product.image || "https://via.placeholder.com/300",
+                        aiInsights: {
+                            priceTrend: generatePriceTrend(),
+                            reviewSummary: generateReviewSummary(),
+                            fakeReviews: false,
+                            longevity: generateLongevity()
+                        },
+                        alternatives: generateAlternatives()
+                    };
+                    grid.appendChild(createProductCard(enhancedProduct));
+                });
+
+            } catch (err) {
+                grid.innerHTML = '<p>Error searching products</p>';
+                console.error(err);
+            }
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show cart
+        // ============ REPLACE showCart FUNCTION ============
+async function showCart() {
+    try {
+        // Try to fetch cart from enhanced API
+        const response = await fetch(`${API_BASE}/cart.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'get' })
+        });
+
+        const result = await response.json();
+        const cartItems = result.success ? result.items || [] : cart;
+
+        const modal = document.getElementById('productModal');
+        const modalContent = document.getElementById('modalContent');
+
+        if (cartItems.length === 0) {
+            modalContent.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Add some products to get started</p>
+                    <button class="checkout-btn" onclick="closeModal()">Continue Shopping</button>
+                </div>
+            `;
+        } else {
+            const total = cartItems.reduce((sum, item) => {
+                const price = item.platform_price || item.price;
+                return sum + (price * item.quantity);
+            }, 0);
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+            modalContent.innerHTML = `
+                <h2 style="margin-bottom: 1.5rem;">
+                    <i class="fas fa-shopping-cart"></i>
+                    Your Shopping Cart (${totalItems} items)
+                </h2>
+                
+                <div style="display: grid; gap: 1rem;">
+                    ${cartItems.map(item => {
+                        const itemPrice = item.platform_price || item.price;
+                        const itemPlatform = item.platform || 'SmartBuy';
+                        const itemUrl = item.product_url || '';
+                        const itemLogo = item.platform_logo || '';
+                        
+                        return `
+                        <div class="cart-item-enhanced">
+                            <img src="${item.image}" class="cart-item-image" alt="${item.product_name || item.name}">
+                            
+                            <div class="cart-item-details">
+                                <div class="cart-item-title">${item.product_name || item.name}</div>
+                                
+                                ${itemPlatform !== 'SmartBuy' ? `
+                                <div class="cart-platform-info">
+                                    ${itemLogo ? `<img src="${itemLogo}" class="cart-platform-logo" alt="${itemPlatform}">` : ''}
+                                    <span class="cart-platform-name">Available on ${itemPlatform}</span>
+                                </div>
+                                ` : ''}
+                                
+                                <div class="cart-item-price">₹${itemPrice.toLocaleString()}</div>
+                                
+                                <div class="cart-item-actions">
+                                    <div class="quantity-controls">
+                                        <button class="quantity-btn" onclick="updateCartQuantityEnhanced(${item.id}, ${item.quantity - 1})">-</button>
+                                        <div class="quantity-display">${item.quantity}</div>
+                                        <button class="quantity-btn" onclick="updateCartQuantityEnhanced(${item.id}, ${item.quantity + 1})">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="cart-action-buttons">
+                                ${itemUrl && itemUrl !== 'null' && itemUrl !== '' && itemUrl !== 'NULL' ? `
+                                    <button class="cart-btn cart-btn-visit" onclick="visitPlatform('${itemUrl}', '${itemPlatform}')">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        Visit Store
+                                    </button>
+                                    
+                                    <button class="cart-btn cart-btn-buy" onclick="buyNowSingle('${itemUrl}', '${itemPlatform}')">
+                                        <i class="fas fa-shopping-bag"></i>
+                                        Buy Now
+                                    </button>
+                                ` : ''}
+                                
+                                <button class="cart-btn cart-btn-remove" onclick="removeFromCartEnhanced(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    `}).join('')}
+                </div>
+                
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal (${totalItems} items):</span>
+                        <span>₹${total.toLocaleString()}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span>FREE</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Total:</span>
+                        <span>₹${total.toLocaleString()}</span>
+                    </div>
+                    
+                    <button class="checkout-btn" onclick="checkout()">
+                        <i class="fas fa-credit-card"></i>
+                        Proceed to Checkout
+                    </button>
+                </div>
+            `;
+        }
+
+        modal.style.display = 'block';
+
+    } catch (error) {
+        console.error('Error loading cart:', error);
+        // Fallback to original cart display
+        showCartOriginal();
+    }
+}
+
+// Backup original cart function
+function showCartOriginal() {
+    const modal = document.getElementById('productModal');
+    const modalContent = document.getElementById('modalContent');
+    
+    if (cart.length === 0) {
+        modalContent.innerHTML = `
+            <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+            <div style="text-align: center; padding: 2rem;">
+                <i class="fas fa-shopping-cart" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                <p>Your cart is empty</p>
+                <button class="btn btn-primary" onclick="closeModal()">Continue Shopping</button>
+            </div>
+        `;
+    } else {
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        
+        modalContent.innerHTML = `
+            <h2><i class="fas fa-shopping-cart"></i> Your Cart (${cart.length} items)</h2>
+            <div class="cart-items">
+                ${cart.map(item => `
+                    <div style="display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid #eee;">
+                        <img src="${item.image}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-right: 1rem;">
+                        <div style="flex: 1;">
+                            <h4>${item.name}</h4>
+                            <p>₹${item.price.toLocaleString()} x ${item.quantity}</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <button onclick="updateQuantity(${item.id}, ${item.quantity - 1})" class="btn" style="padding: 0.3rem 0.8rem;">-</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, ${item.quantity + 1})" class="btn" style="padding: 0.3rem 0.8rem;">+</button>
+                            <button onclick="removeFromCart(${item.id})" class="btn" style="background: #dc3545; color: white; padding: 0.3rem 0.8rem;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <div style="text-align: right; padding: 1rem; background: #f8f9fa; margin-top: 1rem;">
+                <h3>Total: ₹${total.toLocaleString()}</h3>
+                <button class="btn btn-primary" style="margin-top: 1rem; padding: 1rem 2rem;" onclick="checkout()">
+                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                </button>
+            </div>
+        `;
+    }
+    
+    modal.style.display = 'block';
+}
+
+        // Update quantity
+        function updateQuantity(productId, newQuantity) {
+    if (newQuantity <= 0) {
+        removeFromCart(productId);
+        return;
+    }
+    
+    const item = cart.find(item => item.id == productId);
+    if (item) {
+        item.quantity = newQuantity;
+        updateCartCount();
+        showCart();
+    }
+}
+
+        // Remove from cart
+       function removeFromCart(productId) {
+    cart = cart.filter(item => item.id != productId);
+    updateCartCount();
+    showCart();
+    showToast('Item removed from cart');
+}
+
+        // Checkout
+        // Checkout function - FIXED VERSION
+async function checkout() {
+    try {
+        // Fetch current cart from database
+        const response = await fetch(`${API_BASE}/cart.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'get' })
+        });
+
+        const result = await response.json();
+        const cartItems = result.success ? result.items || [] : cart; // Fallback to local cart
+        
+        if (cartItems.length === 0) {
+            showToast('Your cart is empty!');
+            return;
+        }
+
+        // ✅ Save the actual cart data to localStorage
+        localStorage.setItem('smartbuy_cart', JSON.stringify(cartItems));
+        localStorage.setItem('smartbuy_user_email', currentUser);
+        console.log("Cart saved to localStorage:", cartItems);
+        
+        // ✅ Close the cart modal first
+        document.getElementById("productModal").style.display = "none";
+        
+        // ✅ Immediately redirect to checkout page
+        window.location.href = 'checkout.html';
+
+    } catch (error) {
+        console.error('Checkout error:', error);
+        // Fallback to local cart
+        if (cart.length === 0) {
+            showToast('Your cart is empty!');
+            return;
+        }
+        localStorage.setItem('smartbuy_cart', JSON.stringify(cart));
+        localStorage.setItem('smartbuy_user_email', currentUser);
+        document.getElementById("productModal").style.display = "none";
+        window.location.href = 'checkout.html';
+    }
+}
+
+        // Show wishlist
+        function showWishlist() {
+            const modal = document.getElementById('productModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            if (wishlist.length === 0) {
+                modalContent.innerHTML = `
+                    <h2><i class="fas fa-heart"></i> Your Wishlist</h2>
+                    <div style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-heart" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>Your wishlist is empty</p>
+                        <button class="btn btn-primary" onclick="closeModal()">Continue Shopping</button>
+                    </div>
+                `;
+            } else {
+                modalContent.innerHTML = `
+                    <h2><i class="fas fa-heart"></i> Your Wishlist (${wishlist.length} items)</h2>
+                    <div class="wishlist-items" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+                        ${wishlist.map(item => `
+                            <div class="product-card">
+                                <div class="product-image">
+                                    <img src="${item.image}" alt="${item.name}">
+                                </div>
+                                <div class="product-info">
+                                    <h4>${item.name}</h4>
+                                    <p>₹${item.price.toLocaleString()}</p>
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary" onclick="addToCart(${item.id})">Add to Cart</button>
+                                        <button class="btn btn-secondary" onclick="removeFromWishlist(${item.id})">Remove</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Remove from wishlist
+        function removeFromWishlist(productId) {
+            wishlist = wishlist.filter(item => item.id != productId);
+            showWishlist(); // Refresh wishlist display
+            showToast('Removed from wishlist');
+        }
+
+        // ✅ NEW: ENHANCED PROFESSIONAL USER PROFILE
+        function showProfile() {
+            const modal = document.getElementById('productModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            // Get user data with stored values
+            const userData = {
+                fullName: currentUserFullName || (currentUser ? currentUser.split('@')[0].charAt(0).toUpperCase() + currentUser.split('@')[0].slice(1) : 'User'),
+                email: currentUser || 'user@example.com',
+                phone: currentUserPhone || '+91 98765 43210',
+                address: currentUserAddress || 'Puducherry, India',
+                memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                totalOrders: cart.length,
+                totalSpent: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+            };
+            
+            modalContent.innerHTML = `
+                <h2><i class="fas fa-user"></i> User Profile</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-top: 2rem;">
+                    <!-- Left Side - Profile Picture & Quick Stats -->
+                    <div style="text-align: center;">
+                        <div style="width: 150px; height: 150px; margin: 0 auto 1rem; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; font-weight: bold;">
+                            ${userData.fullName.charAt(0).toUpperCase()}
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">${userData.fullName}</h3>
+                        <p style="color: #666; font-size: 0.9rem;">Member since ${userData.memberSince}</p>
+                        
+                        <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; margin-top: 1.5rem; text-align: left;">
+                            <div style="margin-bottom: 0.8rem;">
+                                <i class="fas fa-shopping-bag" style="color: #2874f0; margin-right: 0.5rem;"></i>
+                                <strong>${userData.totalOrders}</strong> Total Orders
+                            </div>
+                            <div style="margin-bottom: 0.8rem;">
+                                <i class="fas fa-heart" style="color: #e91e63; margin-right: 0.5rem;"></i>
+                                <strong>${wishlist.length}</strong> Wishlist Items
+                            </div>
+                            <div>
+                                <i class="fas fa-rupee-sign" style="color: #4caf50; margin-right: 0.5rem;"></i>
+                                <strong>₹${userData.totalSpent.toLocaleString()}</strong> Total Spent
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Side - Detailed Information -->
+                    <div>
+                        <div style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem;">
+                            <h4 style="margin-bottom: 1rem; color: #2874f0; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-user-circle"></i> Personal Information
+                            </h4>
+                            <div style="display: grid; gap: 1rem;">
+                                <div>
+                                    <label style="display: block; color: #666; font-size: 0.9rem; margin-bottom: 0.3rem;">Full Name</label>
+                                    <input type="text" value="${userData.fullName}" class="form-input" style="width: 100%;" readonly>
+                                </div>
+                                <div>
+                                    <label style="display: block; color: #666; font-size: 0.9rem; margin-bottom: 0.3rem;">Email Address</label>
+                                    <input type="email" value="${userData.email}" class="form-input" style="width: 100%;" readonly>
+                                </div>
+                                <div>
+                                    <label style="display: block; color: #666; font-size: 0.9rem; margin-bottom: 0.3rem;">Phone Number</label>
+                                    <input type="tel" value="${userData.phone}" class="form-input" style="width: 100%;" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 1.5rem;">
+                            <h4 style="margin-bottom: 1rem; color: #2874f0; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-map-marker-alt"></i> Shipping Address
+                            </h4>
+                            <div>
+                                <label style="display: block; color: #666; font-size: 0.9rem; margin-bottom: 0.3rem;">Address</label>
+                                <textarea class="form-input" style="width: 100%; min-height: 80px;" readonly>${userData.address}</textarea>
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+                            <button class="btn btn-primary" onclick="editProfile()">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </button>
+                            <button class="btn btn-secondary" onclick="changePassword()">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                        
+                        <button class="btn" onclick="logout(); closeModal();" style="width: 100%; margin-top: 1rem; background: #dc3545; color: white;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        // ✅ NEW: Helper functions for profile actions
+        function editProfile() {
+            showToast('Profile editing feature coming soon!');
+            // You can implement actual edit functionality here
+            // For example, make the input fields editable and add a save button
+        }
+
+        function changePassword() {
+            showToast('Password change feature coming soon!');
+            // You can implement password change functionality here
+            // Show a modal with current password, new password, and confirm password fields
+        }
+
+        // Add filter functionality
+        function showFilters() {
+            const modal = document.getElementById('productModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalContent.innerHTML = `
+                <h2><i class="fas fa-filter"></i> Filter Products</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                    <div>
+                        <h4>Category</h4>
+                        <select id="categoryFilter" style="width: 100%; padding: 0.8rem; border-radius: 4px; border: 1px solid #ddd;">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Laptops">Laptops</option>
+                            <option value="Audio">Audio</option>
+                            <option value="Footwear">Footwear</option>
+                            <option value="Home Appliances">Home Appliances</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <h4>Price Range</h4>
+                        <input type="number" id="minPrice" placeholder="Min Price" style="width: 100%; padding: 0.8rem; border-radius: 4px; border: 1px solid #ddd; margin-bottom: 0.5rem;">
+                        <input type="number" id="maxPrice" placeholder="Max Price" style="width: 100%; padding: 0.8rem; border-radius: 4px; border: 1px solid #ddd;">
+                    </div>
+                    
+                    <div>
+                        <h4>Minimum Rating</h4>
+                        <select id="ratingFilter" style="width: 100%; padding: 0.8rem; border-radius: 4px; border: 1px solid #ddd;">
+                            <option value="">Any Rating</option>
+                            <option value="4">4★ & above</option>
+                            <option value="4.5">4.5★ & above</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const minPrice = parseInt(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseInt(document.getElementById('maxPrice').value) || Infinity;
+            const minRating = parseFloat(document.getElementById('ratingFilter').value) || 0;
+            
+            const filteredProducts = filterProducts({category, minPrice, maxPrice, minRating});
+            displayFilteredProducts(filteredProducts);
+            closeModal();
+        }
+
+        function clearFilters() {
+            loadProducts();
+            closeModal();
+        }
+
+        function filterProducts(criteria) {
+            if (!window.loadedProducts) return [];
+            
+            return window.loadedProducts.filter(product => {
+                // Category filter
+                if (criteria.category && product.category !== criteria.category) {
+                    return false;
+                }
+                
+                // Price filter
+                if (product.price < criteria.minPrice || product.price > criteria.maxPrice) {
+                    return false;
+                }
+                
+                // Rating filter
+                if (product.rating < criteria.minRating) {
+                    return false;
+                }
+                
+                return true;
+            });
+        }
+
+        function displayFilteredProducts(products) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1; padding: 2rem;"><h3>No products found matching your criteria</h3></div>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.appendChild(productCard);
+            });
+        }
+
+        // Search functionality - Enhanced with Enter key support
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchProducts();
+                    }
+                });
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        fetch('chatbot.php', {
+    method: 'POST',
+    body: JSON.stringify({
+        message: userMessage,
+        language: currentLanguage,
+        user_id: 1 // Add logged-in user ID
+    })
+})
+// Get platform logo URLs
+function getPlatformLogo(platform) {
+    const logos = {
+        'Amazon': 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg',
+        'Flipkart': 'https://i.pinimg.com/474x/15/aa/16/15aa1678d4ee5615c5c53ed5c9968126.jpg',
+        'Croma': 'https://pnghdpro.com/wp-content/themes/pnghdpro/download/social-media-and-brands/croma-logo-hd.png',
+        'Reliance Digital': 'https://play-lh.googleusercontent.com/qm84UmGsQf_EnaHo91uHKwg4eB58Sqwfw4GbqNrH24YKPh6b0M_3E1Q1IcSARq0-SA=w600-h300-pc0xffffff-pd',
+        'Vijay Sales': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFu0ggDtvzrsPJUJn5x_cT5cdmFqIdLMOCQw&s',
+        'Tata Cliq': 'https://1000logos.net/wp-content/uploads/2020/08/Tata-Cliq-Logo.jpg'
+    };
+    return logos[platform] || '';
+}
+
+// Visit external platform
+function visitPlatform(url, platformName) {
+    if (url && url !== 'null' && url !== '' && url !== 'NULL' && url !== 'undefined') {
+        window.open(url, '_blank');
+        showToast(`Opening ${platformName}...`);
+    } else {
+        showToast(`No direct link available for ${platformName}`);
+    }
+}
+
+// Add to cart from specific platform
+async function addToCartFromPlatform(productId, productName, price, image, platform, productUrl, platformLogo) {
+    if (!currentUser) {
+        showToast("Please login first!");
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/cart.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'add',
+                product_id: productId,
+                product_name: productName,
+                price: price,
+                image: image,
+                platform: platform,
+                product_url: productUrl,
+                platform_logo: platformLogo,
+                platform_price: price
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            showToast(result.message);
+            updateCartCount();
+        } else {
+            showToast('Failed to add to cart');
+        }
+    } catch (error) {
+        console.error('Cart error:', error);
+        // Fallback to original cart
+        addToCartOriginal(productId);
+    }
+}
+
+async function confirmAddToPlatformCart(productId, productName, price, image, platform, productUrl, platformLogo) {
+    if (confirm(`Add ${productName} from ${platform} to cart?`)) {
+        await addToCartFromPlatform(productId, productName, price, image, platform, productUrl, platformLogo);
+    }
+}
+
+// Update cart quantity (enhanced)
+async function updateCartQuantityEnhanced(cartId, newQuantity) {
+    try {
+        const response = await fetch(`${API_BASE}/cart.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'update',
+                cart_id: cartId,
+                quantity: newQuantity
+            })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            await updateCartCount(); // ✅ Update count first
+            await showCart(); // ✅ Then refresh display
+            showToast('Cart updated');
+        } else {
+            showToast('Failed to update cart');
+        }
+    } catch (error) {
+        console.error('Error updating quantity:', error);
+        // Fallback to original method
+        updateQuantity(cartId, newQuantity);
+    }
+}
+
+
+// Remove from cart (enhanced)
+async function removeFromCartEnhanced(cartId) {
+    if (!confirm('Remove this item from cart?')) return;
+
+    try {
+        const response = await fetch(`${API_BASE}/cart.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'remove',
+                cart_id: cartId
+            })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Item removed from cart');
+            await updateCartCount(); // ✅ Update count first
+            await showCart(); // ✅ Then refresh display
+        } else {
+            showToast('Failed to remove item');
+        }
+    } catch (error) {
+        console.error('Error removing item:', error);
+        // Fallback
+        removeFromCart(cartId);
+    }
+}
+
+
+// Buy now from platform
+function buyNowSingle(productUrl, platform) {
+    if (productUrl && productUrl !== 'null' && productUrl !== '' && productUrl !== 'NULL') {
+        if (confirm(`This will take you to ${platform} to complete your purchase. Continue?`)) {
+            window.open(productUrl, '_blank');
+        }
+    } else {
+        showToast(`No direct purchase link available for ${platform}`);
+    }
+}
+
+// Escape quotes in strings for HTML attributes
+function escapeQuotes(str) {
+    return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// Update cart count (enhanced)
+async function updateCartCountEnhanced() {
+    if (!currentUser) {
+        document.getElementById('cartCount').textContent = "2";
+        return;
+    }
+    try {
+        const response = await fetch(`${API_BASE}/cart.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'count' })
+        });
+
+        const result = await response.json();
+        document.getElementById('cartCount').textContent = result.count || 0;
+    } catch (error) {
+        console.error('Error updating cart count:', error);
+        // Fallback
+        const count = cart.reduce((total, item) => total + item.quantity, 0);
+        document.getElementById('cartCount').textContent = count;
+    }
+}
+
+// Initialize enhanced cart on load
+document.addEventListener('DOMContentLoaded', function() {
+    updateCartCount();
+    // Optional: Refresh every 30 seconds
+    setInterval(updateCartCount, 30000);
+});
+    
+    </script>
+</body>
+<iframe src="chatbot.html" style="position:fixed;bottom:0;right:0;width:400px;height:500px;border:none;z-index:9999;"></iframe>
+
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - SmartBuy 2.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2874f0, #1557b0);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            color: #ffd700;
+        }
+
+        .checkout-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        .checkout-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #2874f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #2874f0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .payment-methods {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-option:hover {
+            border-color: #2874f0;
+            background: #f8f9fa;
+        }
+
+        .payment-option.selected {
+            border-color: #2874f0;
+            background: #e8f4f8;
+        }
+
+        .payment-option input[type="radio"] {
+            margin-right: 1rem;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .payment-option i {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: #2874f0;
+        }
+
+        .order-summary {
+            position: sticky;
+            top: 100px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 1rem;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .item-price {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .price-breakdown {
+            padding: 1rem 0;
+            border-top: 2px solid #eee;
+            margin-top: 1rem;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .price-row.total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2874f0;
+            padding-top: 0.8rem;
+            border-top: 2px solid #eee;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b35, #ff8e53);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #2874f0;
+            border: 2px solid #2874f0;
+            margin-bottom: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: #4caf50;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: #e8f5e8;
+            border-radius: 8px;
+        }
+
+        .card-icons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .card-icon {
+            padding: 0.3rem 0.6rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding: 0 2rem;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: #ddd;
+            z-index: -1;
+        }
+
+        .step:first-child::before {
+            display: none;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ddd;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-weight: bold;
+        }
+
+        .step.active .step-circle {
+            background: #2874f0;
+        }
+
+        .step.completed .step-circle {
+            background: #4caf50;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        @media (max-width: 968px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="i.html" class="logo">
+                <i class="fas fa-brain"></i>
+                SmartBuy 2.0
+            </a>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <i class="fas fa-lock"></i>
+                <span>Secure Checkout</span>
+            </div>
+        </div>
+    </header>
+
+    <div style="max-width: 1200px; margin: 2rem auto; padding: 0 2rem;">
+        <div class="progress-steps">
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div>Cart</div>
+            </div>
+            <div class="step active">
+                <div class="step-circle">2</div>
+                <div>Checkout</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <div>Payment</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-container">
+        <div>
+            <div class="checkout-section">
+                <h2 class="section-title">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Delivery Address
+                </h2>
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" class="form-input" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number *</label>
+                        <input type="tel" id="mobile" class="form-input" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Address *</label>
+                        <input type="text" id="address" class="form-input" placeholder="House No., Building Name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="locality">Locality/Town *</label>
+                        <input type="text" id="locality" class="form-input" placeholder="Locality, Town" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" class="form-input" placeholder="City" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pincode">Pincode *</label>
+                            <input type="text" id="pincode" class="form-input" placeholder="6-digit pincode" pattern="[0-9]{6}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="state">State *</label>
+                        <input type="text" id="state" class="form-input" placeholder="State" required>
+                    </div>
+                </form>
+            </div>
+
+            <div class="checkout-section" style="margin-top: 2rem;">
+                <h2 class="section-title">
+                    <i class="fas fa-credit-card"></i>
+                    Payment Method
+                </h2>
+                
+                <div class="payment-methods">
+                    <label class="payment-option selected" onclick="selectPayment('upi')">
+                        <input type="radio" name="payment" value="upi" checked>
+                        <i class="fab fa-google-pay"></i>
+                        <div>
+                            <div style="font-weight: 600;">UPI</div>
+                            <div style="font-size: 0.85rem; color: #666;">Google Pay, PhonePe, Paytm</div>
+                        </div>
+                    </label>
+
+                    <label class="payment-option" onclick="selectPayment('card')">
+                        <input type="radio" name="payment" value="card">
+                        <i class="fas fa-credit-card"></i>
+                        <div>
+                            <div style="font-weight: 600;">Credit/Debit Card</div>
+                            <div style="font-size: 0.85rem; color: #666;">Visa, Mastercard, Rupay</div>
+                        </div>
+                    </label>
+
+                    <label class="payment-option" onclick="selectPayment('netbanking')">
+                        <input type="radio" name="payment" value="netbanking">
+                        <i class="fas fa-university"></i>
+                        <div>
+                            <div style="font-weight: 600;">Net Banking</div>
+                            <div style="font-size: 0.85rem; color: #666;">All Indian banks</div>
+                        </div>
+                    </label>
+
+                    <label class="payment-option" onclick="selectPayment('cod')">
+                        <input type="radio" name="payment" value="cod">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div>
+                            <div style="font-weight: 600;">Cash on Delivery</div>
+                            <div style="font-size: 0.85rem; color: #666;">Pay when you receive</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="cardDetails" style="display: none; margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                    <div class="form-group">
+                        <label for="cardNumber">Card Number</label>
+                        <input type="text" id="cardNumber" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                        <div class="card-icons">
+                            <span class="card-icon">VISA</span>
+                            <span class="card-icon">Mastercard</span>
+                            <span class="card-icon">RuPay</span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiry">Expiry Date</label>
+                            <input type="text" id="expiry" class="form-input" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="cvv">CVV</label>
+                            <input type="password" id="cvv" class="form-input" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="upiDetails" style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                    <div class="form-group">
+                        <label for="upiId">UPI ID</label>
+                        <input type="text" id="upiId" class="form-input" placeholder="yourname@upi">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="checkout-section order-summary">
+                <h2 class="section-title">
+                    <i class="fas fa-shopping-bag"></i>
+                    Order Summary
+                </h2>
+
+                <div id="cartItems">
+                    <!-- Cart items will be loaded here -->
+                </div>
+
+                <div class="price-breakdown">
+                    <div class="price-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₹0</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Delivery:</span>
+                        <span style="color: #4caf50;">FREE</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Discount:</span>
+                        <span style="color: #4caf50;" id="discount">- ₹0</span>
+                    </div>
+                    <div class="price-row total">
+                        <span>Total:</span>
+                        <span id="total">₹0</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="proceedToPay()">
+                    <i class="fas fa-lock"></i> Place Order
+                </button>
+
+                <button class="btn btn-secondary" onclick="window.location.href='i.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Cart
+                </button>
+
+                <div class="security-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>100% Secure Payment</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+    const API_BASE = "http://localhost/smartbuy";
+    let cart = [];
+
+    // Load cart on page load
+    window.onload = function() {
+        loadCart();
+    };
+
+    // Load Cart
+    async function loadCart() {
+        console.log("=== CHECKOUT PAGE - Loading cart ===");
+        
+        const savedCart = localStorage.getItem('smartbuy_cart');
+        console.log("1. Raw localStorage data:", savedCart);
+        
+        if (savedCart && savedCart !== 'null' && savedCart !== 'undefined') {
+            try {
+                cart = JSON.parse(savedCart);
+                console.log("2. Parsed cart from localStorage:", cart);
+                
+                if (Array.isArray(cart) && cart.length > 0) {
+                    console.log("✅ Cart loaded successfully from localStorage:", cart.length, "items");
+                    displayCart();
+                    loadUserInfo();
+                    return;
+                }
+            } catch (error) {
+                console.error("❌ Error parsing localStorage cart:", error);
+            }
+        }
+        
+        console.log("3. Trying to fetch from backend API...");
+        try {
+            const res = await fetch(`${API_BASE}/cart.php`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get" })
+            });
+            
+            if (res.ok) {
+                const result = await res.json();
+                console.log("4. Backend API response:", result);
+                
+                if (result.success && result.items && result.items.length > 0) {
+                    cart = result.items;
+                    console.log("✅ Cart loaded from backend:", cart.length, "items");
+                    displayCart();
+                    return;
+                }
+            }
+        } catch (err) {
+            console.error("❌ Backend API error:", err);
+        }
+
+        console.log("❌ No cart found - redirecting");
+        alert('Your cart is empty. Please add items.');
+        window.location.href = 'i.html';
+    }
+
+    // Display cart
+    function displayCart() {
+        const cartItemsContainer = document.getElementById('cartItems');
+        let subtotal = 0;
+
+        if (!cart || cart.length === 0) {
+            cartItemsContainer.innerHTML = '<p style="text-align:center;padding:2rem;">No items</p>';
+            return;
+        }
+
+        cartItemsContainer.innerHTML = cart.map(item => {
+            const name = item.product_name || item.name;
+            const price = parseFloat(item.platform_price || item.price);
+            const qty = parseInt(item.quantity);
+            const image = item.image;
+
+            const total = price * qty;
+            subtotal += total;
+
+            return `
+                <div class="cart-item">
+                    <img src="${image}">
+                    <div class="item-details">
+                        <div class="item-name">${name}</div>
+                        <div class="item-price">₹${price.toLocaleString()} × ${qty}</div>
+                    </div>
+                    <div style="font-weight:600;">₹${total.toLocaleString()}</div>
+                </div>
+            `;
+        }).join("");
+
+        const discount = Math.floor(subtotal * 0.1);
+        const total = subtotal - discount;
+
+        document.getElementById('subtotal').textContent = '₹' + subtotal.toLocaleString();
+        document.getElementById('discount').textContent = '- ₹' + discount.toLocaleString();
+        document.getElementById('total').textContent = '₹' + total.toLocaleString();
+    }
+
+    // Load saved user details
+    function loadUserInfo() {
+        const name = localStorage.getItem('smartbuy_user_name');
+        const email = localStorage.getItem('smartbuy_user_email');
+        const phone = localStorage.getItem('smartbuy_user_phone');
+
+        if (name) document.getElementById('fullName').value = name;
+        if (email) document.getElementById('email').value = email;
+        if (phone) document.getElementById('mobile').value = phone;
+    }
+
+    // Choose Payment
+    function selectPayment(method) {
+        document.querySelectorAll('.payment-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        event.target.closest('.payment-option').classList.add('selected');
+
+        document.getElementById('cardDetails').style.display = method === 'card' ? 'block' : 'none';
+        document.getElementById('upiDetails').style.display = method === 'upi' ? 'block' : 'none';
+    }
+
+    // ⭐ FINAL FIX APPLIED HERE — Saving order_pk
+    async function proceedToPay() {
+        const form = document.getElementById('checkoutForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const fullName = document.getElementById('fullName').value;
+        const email = document.getElementById('email').value;
+        const mobile = document.getElementById('mobile').value;
+        const address = document.getElementById('address').value;
+        const locality = document.getElementById('locality').value;
+        const city = document.getElementById('city').value;
+        const pincode = document.getElementById('pincode').value;
+        const state = document.getElementById('state').value;
+        const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+        const subtotalText = document.getElementById('subtotal').textContent.replace(/[₹,]/g, '');
+        const subtotal = parseFloat(subtotalText);
+        const discount = Math.floor(subtotal * 0.1);
+        const total = subtotal - discount;
+
+        const orderData = {
+            customer: { fullName, email, mobile, address, locality, city, pincode, state },
+            items: cart,
+            paymentMethod,
+            subtotal,
+            discount,
+            total
+        };
+
+        console.log("Placing order:", orderData);
+
+        try {
+            const res = await fetch(`${API_BASE}/order.php`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderData)
+            });
+            
+            const data = await res.json();
+            console.log("Order response:", data);
+
+            if (data.success) {
+
+                // ⭐ SAVE BOTH IDs
+                if (data.order_id) {
+    sessionStorage.setItem("order_id", data.order_id);
+}
+if (data.order_pk) {
+    sessionStorage.setItem("order_pk", data.order_pk);
+}
+
+                // Clear cart
+                await fetch(`${API_BASE}/cart.php`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "clear" })
+                });
+
+                localStorage.removeItem("smartbuy_cart");
+
+                showToast("Order placed successfully!", "success");
+                setTimeout(() => window.location.href = "thanku.html", 1500);
+
+            } else {
+                showToast(data.message || "Order failed!", "error");
+            }
+        } catch (err) {
+            console.error(err);
+            showToast("Server error. Try again.", "error");
+        }
+    }
+
+    function showToast(msg, type) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = "toast show " + (type === "error" ? "error" : "");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    console.log("=== CHECKOUT PAGE INITIALIZED ===");
+</script>
+
+</body>
+</html>

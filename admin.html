@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SmartBuy 2.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .stat-icon.green { background: linear-gradient(135deg, #84fab0, #8fd3f4); color: white; }
+        .stat-icon.orange { background: linear-gradient(135deg, #fa709a, #fee140); color: white; }
+        .stat-icon.purple { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            color: #1e3c72;
+        }
+
+        .stat-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .close {
+            float: right;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 3000;
+            transform: translateX(100%);
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-logo">
+            <i class="fas fa-shield-alt"></i>
+            Admin Dashboard
+        </div>
+        <nav class="admin-nav">
+            <a href="#" class="nav-link" onclick="showDashboard()">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link" onclick="showProducts()">
+                <i class="fas fa-box"></i> Products
+            </a>
+            <a href="#" class="nav-link" onclick="showOrders()">
+                <i class="fas fa-shopping-cart"></i> Orders
+            </a>
+            <a href="#" class="nav-link" onclick="showUsers()">
+                <i class="fas fa-users"></i> Users
+            </a>
+            <a href="#" class="nav-link" onclick="showOffers()">
+                <i class="fas fa-tags"></i> Offers
+            </a>
+            <a href="#" class="nav-link" onclick="showPredictions()">
+                <i class="fas fa-chart-line"></i> Price Predictions
+            </a>
+            <a href="#" class="nav-link" onclick="showInsights()">
+                <i class="fas fa-brain"></i> AI Insights
+            </a>
+            <a href="#" class="nav-link" onclick="showAlerts()">
+                <i class="fas fa-bell"></i> Alerts
+            </a>
+            <a href="i.html" class="nav-link">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalProducts">0</h3>
+                    <p>Total Products</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalOrders">0</h3>
+                    <p>Total Orders</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalUsers">0</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="fas fa-rupee-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalRevenue">₹0</h3>
+                    <p>Total Revenue</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="section" id="productsSection">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-box"></i> Manage Products</h2>
+                <button class="btn btn-primary" onclick="showAddProductModal()">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Orders Section -->
+        <div class="section" id="ordersSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-shopping-cart"></i> Manage Orders</h2>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Order ID</th>
+                        <th>User ID</th>
+                        <th>Product ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Users Section -->
+        <div class="section" id="usersSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-users"></i> Manage Users</h2>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Offers Section -->
+        <div class="section" id="offersSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-tags"></i> Manage Offers</h2>
+                <button class="btn btn-primary" onclick="showAddOfferModal()">
+                    <i class="fas fa-plus"></i> Add Offer
+                </button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product ID</th>
+                        <th>Title</th>
+                        <th>Discount (%)</th>
+                        <th>Valid Until</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="offersTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Price Predictions Section -->
+        <div class="section" id="predictionsSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Manage Price Predictions</h2>
+                <button class="btn btn-primary" onclick="regenerateAllPredictions()">
+                    <i class="fas fa-sync"></i> Regenerate All
+                </button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product ID</th>
+                        <th>Model</th>
+                        <th>Predicted Price</th>
+                        <th>For Date</th>
+                        <th>Generated At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="predictionsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- AI Insights Section -->
+        <div class="section" id="insightsSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-brain"></i> Manage AI Insights</h2>
+                <button class="btn btn-primary" onclick="regenerateAllInsights()">
+                    <i class="fas fa-sync"></i> Regenerate All
+                </button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product ID</th>
+                        <th>Price Trend</th>
+                        <th>Review Summary</th>
+                        <th>Fake Reviews</th>
+                        <th>Longevity</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="insightsTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="section" id="alertsSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-bell"></i> Manage Alerts</h2>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User ID</th>
+                        <th>Product ID</th>
+                        <th>Type</th>
+                        <th>Threshold</th>
+                        <th>Notified</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="alertsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeProductModal()">&times;</span>
+            <h2 id="modalTitle">Add/Edit Product</h2>
+            <form id="productForm" onsubmit="handleProductSubmit(event)">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label for="productName">Name</label>
+                    <input type="text" id="productName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" class="form-input"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <input type="text" id="productCategory" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="productBrand">Brand</label>
+                    <input type="text" id="productBrand" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Price</label>
+                    <input type="number" id="productPrice" class="form-input" required min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="productOriginalPrice">Original Price</label>
+                    <input type="number" id="productOriginalPrice" class="form-input" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Image URL</label>
+                    <input type="text" id="productImage" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="productStock">Stock</label>
+                    <input type="number" id="productStock" class="form-input" required min="0">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Product
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Offer Modal (similar structure) -->
+    <div id="offerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeOfferModal()">&times;</span>
+            <h2 id="offerModalTitle">Add/Edit Offer</h2>
+            <form id="offerForm" onsubmit="handleOfferSubmit(event)">
+                <input type="hidden" id="offerId">
+                <div class="form-group">
+                    <label for="offerProductId">Product ID</label>
+                    <input type="number" id="offerProductId" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="offerTitle">Title</label>
+                    <input type="text" id="offerTitle" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="offerDiscount">Discount (%)</label>
+                    <input type="number" id="offerDiscount" class="form-input" required min="0" max="100" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="offerValidUntil">Valid Until</label>
+                    <input type="date" id="offerValidUntil" class="form-input" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Offer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_BASE = '';  // Adjust if needed (e.g., 'api/')
+
+        // Load dashboard stats
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`dashboard_stats.php`);
+                const stats = await res.json();
+                
+                if (stats.success) {
+                    document.getElementById('totalProducts').textContent = stats.data.products || 0;
+                    document.getElementById('totalOrders').textContent = stats.data.orders || 0;
+                    document.getElementById('totalUsers').textContent = stats.data.users || 0;
+                    document.getElementById('totalRevenue').textContent = `₹${(stats.data.revenue || 0).toLocaleString()}`;
+                }
+                
+                // Load products by default
+                loadProducts();
+            } catch (err) {
+                console.error('Error loading dashboard:', err);
+                showToast('Error loading dashboard data');
+            }
+        }
+
+        // Load products
+        async function loadProducts() {
+            try {
+                const res = await fetch(`products.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('productsTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.products.length > 0) {
+                    data.products.forEach(product => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${product.id}</td>
+                            <td>${product.name}</td>
+                            <td>${product.category || 'N/A'}</td>
+                            <td>₹${parseFloat(product.price).toLocaleString()}</td>
+                            <td>${product.stock || 0}</td>
+                            <td>
+                                <span class="badge badge-success">Active</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-warning btn-sm" onclick="editProduct(${product.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No products found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading products:', err);
+            }
+        }
+
+        // Show add product modal
+        function showAddProductModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        // Close product modal
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        // Handle product form submit
+        async function handleProductSubmit(event) {
+    event.preventDefault();
+    
+    const productData = {
+        id: document.getElementById('productId').value,
+        name: document.getElementById('productName').value,
+        description: document.getElementById('productDescription').value,
+        category: document.getElementById('productCategory').value,
+        brand: document.getElementById('productBrand').value,
+        price: parseFloat(document.getElementById('productPrice').value),
+        original_price: parseFloat(document.getElementById('productOriginalPrice').value) || parseFloat(document.getElementById('productPrice').value),
+        image: document.getElementById('productImage').value,
+        stock: parseInt(document.getElementById('productStock').value) || 0,
+        rating: 0, // Default values for your table
+        review_count: 0
+    };
+    
+    console.log('Submitting product data:', productData);
+    
+    try {
+        const endpoint = productData.id ? 'update_product.php' : 'add_product.php';
+        console.log('Making request to:', endpoint);
+        
+        const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(productData)
+        });
+        
+        console.log('Response status:', res.status);
+        console.log('Content-Type:', res.headers.get('Content-Type'));
+        
+        // Get response as text first
+        const responseText = await res.text();
+        console.log('Raw response:', responseText.substring(0, 200)); // First 200 chars
+        
+        let result;
+        try {
+            result = JSON.parse(responseText);
+        } catch (parseError) {
+            // If we still get HTML, show detailed error
+            if (responseText.includes('<') || responseText.includes('<!DOCTYPE')) {
+                console.error('Server returned HTML instead of JSON:', responseText);
+                throw new Error(`Server error: Received HTML instead of JSON. Check server configuration.`);
+            } else {
+                throw new Error(`Invalid JSON response: ${responseText.substring(0, 100)}`);
+            }
+        }
+        
+        // Now handle the JSON response
+        if (result.success) {
+            showToast(productData.id ? 'Product updated successfully!' : 'Product added successfully!');
+            closeProductModal();
+            loadProducts();
+            loadDashboard();
+        } else {
+            showToast(result.message || 'Error: ' + (result.error || 'Unknown error'));
+        }
+        
+    } catch (err) {
+        console.error('Error saving product:', err);
+        showToast('Error: ' + err.message);
+    }
+}
+        // Edit product
+        async function editProduct(productId) {
+            try {
+                const res = await fetch(`get_product.php?id=${productId}`);
+                const data = await res.json();
+                
+                if (data.success && data.product) {
+                    const product = data.product;
+                    document.getElementById('modalTitle').textContent = 'Edit Product';
+                    document.getElementById('productId').value = product.id;
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productDescription').value = product.description || '';
+                    document.getElementById('productCategory').value = product.category || '';
+                    document.getElementById('productBrand').value = product.brand || '';
+                    document.getElementById('productPrice').value = product.price;
+                    document.getElementById('productOriginalPrice').value = product.original_price || product.price;
+                    document.getElementById('productImage').value = product.image || '';
+                    document.getElementById('productStock').value = product.stock || 0;
+                    
+                    document.getElementById('productModal').style.display = 'block';
+                }
+            } catch (err) {
+                console.error('Error loading product:', err);
+                showToast('Error loading product details');
+            }
+        }
+
+        // Delete product
+        async function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to delete this product?')) {
+                return;
+            }
+            
+            try {
+                const res = await fetch(`delete_product.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: productId })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('Product deleted successfully!');
+                    loadProducts();
+                    loadDashboard();
+                } else {
+                    showToast(result.message || 'Error deleting product');
+                }
+            } catch (err) {
+                console.error('Error deleting product:', err);
+                showToast('Error deleting product');
+            }
+        }
+
+        // Load orders
+        async function loadOrders() {
+            try {
+                const res = await fetch(`orders.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('ordersTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.orders.length > 0) {
+                    data.orders.forEach(order => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${order.id}</td>
+                            <td>${order.order_id}</td>
+                            <td>${order.user_id}</td>
+                            <td>${order.product_id}</td>
+                            <td>₹${parseFloat(order.total_amount).toLocaleString()}</td>
+                            <td>
+                                <span class="badge ${getStatusBadge(order.status)}">${order.status}</span>
+                            </td>
+                            <td>
+                                <select class="form-input" style="width: auto;" onchange="updateOrderStatus(${order.id}, this.value)">
+                                    <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>Processing</option>
+                                    <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                    <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                    <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                </select>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No orders found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading orders:', err);
+            }
+        }
+
+        // Get status badge class
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'delivered': return 'badge-success';
+                case 'pending': return 'badge-warning';
+                case 'cancelled': return 'badge-danger';
+                default: return 'badge-warning';
+            }
+        }
+
+        // Update order status
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const res = await fetch(`update_order.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: orderId, status })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('Order status updated!');
+                    loadOrders();
+                    loadDashboard();
+                } else {
+                    showToast(result.message || 'Error updating status');
+                }
+            } catch (err) {
+                console.error('Error updating order status:', err);
+                showToast('Error updating status');
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            try {
+                const res = await fetch(`users.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.users.length > 0) {
+                    data.users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${user.id}</td>
+                            <td>${user.fullname}</td>
+                            <td>${user.email}</td>
+                            <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="deleteUser(${user.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No users found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading users:', err);
+            }
+        }
+
+        // Delete user
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) {
+                return;
+            }
+            
+            try {
+                const res = await fetch(`delete_user.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: userId })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('User deleted successfully!');
+                    loadUsers();
+                    loadDashboard();
+                } else {
+                    showToast(result.message || 'Error deleting user');
+                }
+            } catch (err) {
+                console.error('Error deleting user:', err);
+                showToast('Error deleting user');
+            }
+        }
+
+        // Load offers
+        async function loadOffers() {
+            try {
+                const res = await fetch(`offers.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('offersTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.offers.length > 0) {
+                    data.offers.forEach(offer => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${offer.id}</td>
+                            <td>${offer.product_id}</td>
+                            <td>${offer.offer_title}</td>
+                            <td>${offer.discount_percentage}%</td>
+                            <td>${offer.valid_until}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-warning btn-sm" onclick="editOffer(${offer.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteOffer(${offer.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No offers found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading offers:', err);
+            }
+        }
+
+        // Show add offer modal
+        function showAddOfferModal() {
+            document.getElementById('offerModalTitle').textContent = 'Add New Offer';
+            document.getElementById('offerForm').reset();
+            document.getElementById('offerId').value = '';
+            document.getElementById('offerModal').style.display = 'block';
+        }
+
+        // Close offer modal
+        function closeOfferModal() {
+            document.getElementById('offerModal').style.display = 'none';
+        }
+
+        // Handle offer form submit
+        async function handleOfferSubmit(event) {
+            event.preventDefault();
+            
+            const offerData = {
+                id: document.getElementById('offerId').value,
+                product_id: document.getElementById('offerProductId').value,
+                offer_title: document.getElementById('offerTitle').value,
+                discount_percentage: document.getElementById('offerDiscount').value,
+                valid_until: document.getElementById('offerValidUntil').value
+            };
+            
+            try {
+                const endpoint = offerData.id ? 'update_offer.php' : 'add_offer.php';
+                const res = await fetch(`${API_BASE}/${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(offerData)
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast(offerData.id ? 'Offer updated successfully!' : 'Offer added successfully!');
+                    closeOfferModal();
+                    loadOffers();
+                } else {
+                    showToast(result.message || 'Error saving offer');
+                }
+            } catch (err) {
+                console.error('Error saving offer:', err);
+                showToast('Error saving offer');
+            }
+        }
+
+        // Edit offer
+        async function editOffer(offerId) {
+            try {
+                const res = await fetch(`get_offer.php?id=${offerId}`);
+                const data = await res.json();
+                
+                if (data.success && data.offer) {
+                    const offer = data.offer;
+                    document.getElementById('offerModalTitle').textContent = 'Edit Offer';
+                    document.getElementById('offerId').value = offer.id;
+                    document.getElementById('offerProductId').value = offer.product_id;
+                    document.getElementById('offerTitle').value = offer.offer_title;
+                    document.getElementById('offerDiscount').value = offer.discount_percentage;
+                    document.getElementById('offerValidUntil').value = offer.valid_until;
+                    
+                    document.getElementById('offerModal').style.display = 'block';
+                }
+            } catch (err) {
+                console.error('Error loading offer:', err);
+                showToast('Error loading offer details');
+            }
+        }
+
+        // Delete offer
+        async function deleteOffer(offerId) {
+            if (!confirm('Are you sure you want to delete this offer?')) {
+                return;
+            }
+            
+            try {
+                const res = await fetch(`delete_offer.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: offerId })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('Offer deleted successfully!');
+                    loadOffers();
+                } else {
+                    showToast(result.message || 'Error deleting offer');
+                }
+            } catch (err) {
+                console.error('Error deleting offer:', err);
+                showToast('Error deleting offer');
+            }
+        }
+
+        // Load price predictions
+        async function loadPredictions() {
+            try {
+                const res = await fetch(`price_predictions.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('predictionsTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.predictions.length > 0) {
+                    data.predictions.forEach(pred => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${pred.id}</td>
+                            <td>${pred.product_id}</td>
+                            <td>${pred.model}</td>
+                            <td>₹${parseFloat(pred.predicted_price).toLocaleString()}</td>
+                            <td>${pred.predict_for_date}</td>
+                            <td>${new Date(pred.generated_at).toLocaleString()}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="regeneratePrediction(${pred.product_id})">
+                                    <i class="fas fa-sync"></i> Regenerate
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No predictions found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading predictions:', err);
+            }
+        }
+
+        // Regenerate single prediction
+        async function regeneratePrediction(productId) {
+            try {
+                const res = await fetch(`regenerate_prediction.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_id: productId })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('Prediction regenerated!');
+                    loadPredictions();
+                } else {
+                    showToast(result.message || 'Error regenerating prediction');
+                }
+            } catch (err) {
+                console.error('Error regenerating prediction:', err);
+                showToast('Error regenerating prediction');
+            }
+        }
+
+        // Regenerate all predictions
+        async function regenerateAllPredictions() {
+            if (!confirm('Regenerate all price predictions? This may take time.')) return;
+            
+            try {
+                const res = await fetch(`regenerate_all_predictions.php`);
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('All predictions regenerated!');
+                    loadPredictions();
+                } else {
+                    showToast(result.message || 'Error regenerating predictions');
+                }
+            } catch (err) {
+                console.error('Error regenerating all predictions:', err);
+                showToast('Error regenerating predictions');
+            }
+        }
+
+        // Load AI insights
+        async function loadInsights() {
+            try {
+                const res = await fetch(`ai_insights.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('insightsTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.insights.length > 0) {
+                    data.insights.forEach(insight => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${insight.product_id}</td>
+                            <td>${insight.price_trend || 'N/A'}</td>
+                            <td>${insight.review_summary || 'N/A'}</td>
+                            <td>${insight.fake_reviews ? 'Yes' : 'No'}</td>
+                            <td>${insight.longevity || 'N/A'}</td>
+                            <td>${new Date(insight.last_updated).toLocaleString()}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="regenerateInsight(${insight.product_id})">
+                                    <i class="fas fa-sync"></i> Regenerate
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No insights found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading insights:', err);
+            }
+        }
+
+        // Regenerate single insight
+        async function regenerateInsight(productId) {
+            try {
+                const res = await fetch(`regenerate_insight.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_id: productId })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('Insight regenerated!');
+                    loadInsights();
+                } else {
+                    showToast(result.message || 'Error regenerating insight');
+                }
+            } catch (err) {
+                console.error('Error regenerating insight:', err);
+                showToast('Error regenerating insight');
+            }
+        }
+
+        // Regenerate all insights
+        async function regenerateAllInsights() {
+            if (!confirm('Regenerate all AI insights? This may take time.')) return;
+            
+            try {
+                const res = await fetch(`regenerate_all_insights.php`);
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('All insights regenerated!');
+                    loadInsights();
+                } else {
+                    showToast(result.message || 'Error regenerating insights');
+                }
+            } catch (err) {
+                console.error('Error regenerating all insights:', err);
+                showToast('Error regenerating insights');
+            }
+        }
+
+        // Load alerts
+        async function loadAlerts() {
+            try {
+                const res = await fetch(`alerts.php`);
+                const data = await res.json();
+                
+                const tbody = document.getElementById('alertsTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.alerts.length > 0) {
+                    data.alerts.forEach(alert => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${alert.id}</td>
+                            <td>${alert.user_id}</td>
+                            <td>${alert.product_id}</td>
+                            <td>${alert.alert_type}</td>
+                            <td>${alert.threshold || 'N/A'}</td>
+                            <td>${alert.notified ? 'Yes' : 'No'}</td>
+                            <td>${new Date(alert.created_at).toLocaleString()}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="deleteAlert(${alert.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No alerts found</td></tr>';
+                }
+            } catch (err) {
+                console.error('Error loading alerts:', err);
+            }
+        }
+
+        // Delete alert
+        async function deleteAlert(alertId) {
+            if (!confirm('Are you sure you want to delete this alert?')) {
+                return;
+            }
+            
+            try {
+                const res = await fetch(`delete_alert.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: alertId })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    showToast('Alert deleted successfully!');
+                    loadAlerts();
+                } else {
+                    showToast(result.message || 'Error deleting alert');
+                }
+            } catch (err) {
+                console.error('Error deleting alert:', err);
+                showToast('Error deleting alert');
+            }
+        }
+
+        // Navigation functions
+        function showDashboard() {
+            hideAllSections();
+            document.getElementById('productsSection').style.display = 'block';
+        }
+
+        function showProducts() {
+            hideAllSections();
+            document.getElementById('productsSection').style.display = 'block';
+            loadProducts();
+        }
+
+        function showOrders() {
+            hideAllSections();
+            document.getElementById('ordersSection').style.display = 'block';
+            loadOrders();
+        }
+
+        function showUsers() {
+            hideAllSections();
+            document.getElementById('usersSection').style.display = 'block';
+            loadUsers();
+        }
+
+        function showOffers() {
+            hideAllSections();
+            document.getElementById('offersSection').style.display = 'block';
+            loadOffers();
+        }
+
+        function showPredictions() {
+            hideAllSections();
+            document.getElementById('predictionsSection').style.display = 'block';
+            loadPredictions();
+        }
+
+        function showInsights() {
+            hideAllSections();
+            document.getElementById('insightsSection').style.display = 'block';
+            loadInsights();
+        }
+
+        function showAlerts() {
+            hideAllSections();
+            document.getElementById('alertsSection').style.display = 'block';
+            loadAlerts();
+        }
+
+        function hideAllSections() {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => sec.style.display = 'none');
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            loadDashboard();
+        };
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const productModal = document.getElementById('productModal');
+            const offerModal = document.getElementById('offerModal');
+            if (event.target === productModal) {
+                closeProductModal();
+            } else if (event.target === offerModal) {
+                closeOfferModal();
+            }
+        }
+    </script>
+</body>
+</html>
